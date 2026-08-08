@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CallerCRM - Melo Haven</title>
+<style>
+:root{--bg:#0a0a0f;--card:#141420;--border:#1e1e30;--primary:#6366f1;--primary-dim:#4f46e5;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--blue:#3b82f6;--text:#e2e8f0;--text-dim:#94a3b8;--hot:#ef4444;--warm:#f59e0b;--cold:#3b82f6;--radius:12px;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+
+/* Login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:40px 32px;width:100%;max-width:360px;text-align:center}
+.login-box h1{font-size:28px;margin-bottom:4px;background:linear-gradient(135deg,var(--primary),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-box p{color:var(--text-dim);margin-bottom:24px;font-size:14px}
+.login-box input{width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px;text-align:center;letter-spacing:2px}
+.login-box button{width:100%;padding:14px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.login-box button:active{background:var(--primary-dim)}
+.login-err{color:var(--red);font-size:13px;margin-top:8px}
+
+/* App Shell */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.topbar h2{font-size:18px;background:linear-gradient(135deg,var(--primary),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar .user{display:flex;align-items:center;gap:8px}
+.topbar .user span{font-size:13px;color:var(--text-dim)}
+.topbar button{background:none;border:1px solid var(--border);color:var(--text-dim);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+
+/* Tabs */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{flex:1;padding:10px 8px;text-align:center;font-size:13px;font-weight:500;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;min-width:70px}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* Content */
+.content{flex:1;padding:12px;max-width:600px;margin:0 auto;width:100%}
+
+/* Stat Cards */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.stat .n{font-size:24px;font-weight:700}
+.stat .l{font-size:11px;color:var(--text-dim);margin-top:2px}
+.stat.hot .n{color:var(--hot)}
+.stat.green .n{color:var(--green)}
+
+/* Lead Cards */
+.lead-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;transition:all .3s}
+.lead-card .name{font-size:16px;font-weight:600}
+.lead-card .addr{font-size:13px;color:var(--text-dim);margin-top:2px}
+.lead-card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lead-card .tag{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--border)}
+.lead-card .tag.hot{background:rgba(239,68,68,.2);color:var(--hot)}
+.lead-card .tag.warm{background:rgba(245,158,11,.2);color:var(--orange)}
+.lead-card .tag.cold{background:rgba(59,130,246,.2);color:var(--blue)}
+
+/* Call Buttons */
+.call-row{display:flex;gap:8px;margin-top:10px}
+.phone-btn{flex:1;display:block;padding:14px;border:none;border-radius:8px;color:#fff;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;letter-spacing:1px}
+.phone-btn:active{filter:brightness(.85)}
+.phone-btn.native{background:var(--green)}
+.phone-btn.gv{background:#1a73e8}
+
+/* Disposition Buttons */
+.dispo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.dispo-btn{padding:10px 4px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;text-align:center}
+.dispo-btn:active{filter:brightness(1.3)}
+.dispo-btn.hot-btn{border-color:var(--hot);color:var(--hot);font-weight:700}
+.dispo-btn.dead-btn{border-color:#555;color:#888}
+.dispo-btn.cb-btn{border-color:var(--orange);color:var(--orange)}
+
+/* Notes Input */
+.notes-input{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;margin-top:8px;resize:vertical;min-height:60px}
+.date-input{padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:14px;margin-top:6px}
+
+/* Admin Table */
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 6px;color:var(--text-dim);border-bottom:1px solid var(--border);font-weight:500}
+td{padding:8px 6px;border-bottom:1px solid var(--border)}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.badge-hot{background:rgba(239,68,68,.2);color:var(--hot)}
+.badge-called{background:rgba(34,197,94,.2);color:var(--green)}
+.badge-callback{background:rgba(245,158,11,.2);color:var(--orange)}
+.badge-dead{background:rgba(100,100,100,.2);color:#888}
+
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;z-index:999;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <h1>CallerCRM</h1>
+    <p>Melo Haven Real Estate Solutions</p>
+    <input id="passInput" type="password" placeholder="Enter passcode" autocomplete="off" inputmode="text">
+    <button onclick="doLogin()">Start Dialing</button>
+    <div id="loginErr" class="login-err hidden"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+  <div class="topbar">
+    <h2>CallerCRM</h2>
+    <div class="user">
+      <span id="userName"></span>
+      <button onclick="doLogout()">Out</button>
+    </div>
+  </div>
+  <div id="tabBar" class="tabs"></div>
+  <div class="content" id="mainContent"></div>
+</div>
+
+<script>
+// ===== CONFIG =====
+const USERS = {
+  'tre2026go': { name: 'Tre Boulware', role: 'caller' },
+  'Winning247': { name: 'Carlos', role: 'admin' }
+};
+
+// ===== STATE (localStorage) =====
+const LS_KEY = 'callercrm_state';
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || { calls: {}, notes: {} }; }
+  catch { return { calls: {}, notes: {} }; }
+}
+function saveState(s) { localStorage.setItem(LS_KEY, JSON.stringify(s)); }
+
+let ME = null;
+let LEADS = [];
+let STATE = loadState();
+
+// ===== LOAD LEADS =====
+fetch('leads.json').then(r => r.json()).then(d => { LEADS = d; checkSession(); });
+
+// ===== AUTH =====
+function doLogin() {
+  const pass = document.getElementById('passInput').value.trim();
+  if (!pass) return;
+  const user = USERS[pass];
+  if (!user) {
+    document.getElementById('loginErr').textContent = 'Invalid passcode';
+    document.getElementById('loginErr').classList.remove('hidden');
+    return;
+  }
+  ME = user;
+  localStorage.setItem('callercrm_user', JSON.stringify(ME));
+  showApp();
+}
+
+function doLogout() {
+  localStorage.removeItem('callercrm_user');
+  ME = null;
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('passInput').value = '';
+}
+
+function checkSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('callercrm_user'));
+    if (saved) { ME = saved; showApp(); }
+  } catch {}
+}
+
+document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ===== APP =====
+function showApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('userName').textContent = ME.name;
+  buildTabs();
+}
+
+function buildTabs() {
+  const bar = document.getElementById('tabBar');
+  const tabs = ME.role === 'admin'
+    ? [{ id:'dashboard', label:'Dashboard' }, { id:'hotleads', label:'Hot Leads' }, { id:'allleads', label:'All Leads' }]
+    : [{ id:'queue', label:'My Queue' }, { id:'stats', label:'Stats' }, { id:'hotleads', label:'Hot' }];
+  bar.innerHTML = tabs.map(t => `<div class="tab" data-tab="${t.id}">${t.label}</div>`).join('');
+  bar.querySelectorAll('.tab').forEach(el => el.onclick = () => switchTab(el.dataset.tab));
+  switchTab(tabs[0].id);
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  const views = { queue: renderQueue, stats: renderStats, hotleads: renderHotLeads, dashboard: renderDashboard, allleads: renderAllLeads };
+  if (views[id]) views[id]();
+}
+
+// ===== CALLER: QUEUE =====
+function renderQueue() {
+  const c = document.getElementById('mainContent');
+  STATE = loadState();
+  const pending = LEADS.filter(l => !STATE.calls[l.id]);
+  const called = LEADS.filter(l => STATE.calls[l.id]);
+
+  if (!LEADS.length) {
+    c.innerHTML = `<div style="text-align:center;padding:60px 20px"><div style="font-size:48px;margin-bottom:12px">📋</div><h3>No leads loaded</h3><p style="color:var(--text-dim);margin-top:8px">Ask Carlos to load your next batch</p></div>`;
+    return;
+  }
+
+  c.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="n">${LEADS.length}</div><div class="l">Total Queue</div></div>
+      <div class="stat green"><div class="n">${called.length}</div><div class="l">Called</div></div>
+      <div class="stat"><div class="n">${pending.length}</div><div class="l">Remaining</div></div>
+    </div>
+    <div id="queueCards">
+      ${pending.length ? pending.map(l => leadCard(l)).join('') :
+        `<div style="text-align:center;padding:40px"><div style="font-size:48px;margin-bottom:12px">🎉</div><h3>Queue Complete!</h3><p style="color:var(--text-dim);margin-top:8px">${called.length} leads dialed. Tell Carlos you need more!</p></div>`}
+    </div>
+    ${called.length ? `<details style="margin-top:16px"><summary style="color:var(--text-dim);cursor:pointer;font-size:13px">Already called (${called.length})</summary>
+      ${called.map(l => {
+        const d = STATE.calls[l.id];
+        return `<div class="lead-card" style="opacity:.6"><div class="name">${l.fn} ${l.ln}</div><div class="addr">${l.addr||''}</div><div class="meta"><span class="badge badge-${d.dispo==='hot'?'hot':d.dispo==='callback'?'callback':'called'}">${d.dispo.toUpperCase()}</span></div></div>`;
+      }).join('')}
+    </details>` : ''}
+  `;
+}
+
+function leadCard(l) {
+  const tempClass = (l.temp||'').toLowerCase();
+  const ph = formatPhone(l.ph);
+  const gvNum = l.ph.replace(/\D/g,'');
+  return `<div class="lead-card" id="lead-${l.id}">
+    <div class="name">${l.fn||''} ${l.ln||''}</div>
+    <div class="addr">${l.addr||'No address'} ${l.city?', '+l.city:''} ${l.st||''} ${l.zip||''}</div>
+    <div class="meta">
+      ${l.temp?`<span class="tag ${tempClass}">${l.temp}</span>`:''}
+      ${l.arv?`<span class="tag">ARV $${Number(l.arv).toLocaleString()}</span>`:''}
+      ${l.ask?`<span class="tag">Ask: ${l.ask}</span>`:''}
+      ${l.rsn?`<span class="tag">${l.rsn.substring(0,40)}</span>`:''}
+    </div>
+    ${l.bed||l.bath?`<p style="font-size:12px;color:var(--text-dim);margin-top:4px">${l.bed?l.bed+'bd':''}${l.bath?' / '+l.bath+'ba':''} ${l.cond?'| '+l.cond:''}</p>`:''}
+    ${l.tl?`<p style="font-size:12px;color:var(--text-dim)">Timeline: ${l.tl}</p>`:''}
+    ${l.mtg&&l.mtg!=='N/A'?`<p style="font-size:12px;color:var(--text-dim)">Mortgage: ${l.mtg}</p>`:''}
+    ${l.occ&&l.occ!=='N/A'?`<p style="font-size:12px;color:var(--text-dim)">Occupied: ${l.occ}</p>`:''}
+    <div class="call-row">
+      <a href="tel:${l.ph}" class="phone-btn native">📞 ${ph}</a>
+      <a href="https://voice.google.com/u/0/calls?a=nc,%2B1${gvNum}" target="_blank" class="phone-btn gv">GV</a>
+    </div>
+    <textarea class="notes-input" id="notes-${l.id}" placeholder="Call notes..."></textarea>
+    <div class="dispo-row">
+      <button class="dispo-btn" onclick="dispo(${l.id},'dm')">DM</button>
+      <button class="dispo-btn" onclick="dispo(${l.id},'lvm')">LVM</button>
+      <button class="dispo-btn" onclick="dispo(${l.id},'no_answer')">No Ans</button>
+      <button class="dispo-btn cb-btn" onclick="showCB(${l.id})">Callback</button>
+      <button class="dispo-btn" onclick="dispo(${l.id},'not_interested')">Not Int</button>
+      <button class="dispo-btn" onclick="dispo(${l.id},'wrong_number')">Wrong #</button>
+      <button class="dispo-btn hot-btn" onclick="dispo(${l.id},'hot')">🔥 HOT</button>
+      <button class="dispo-btn dead-btn" onclick="dispo(${l.id},'dead')">Dead</button>
+      <button class="dispo-btn dead-btn" onclick="dispo(${l.id},'dnc')">DNC</button>
+    </div>
+    <div id="cb-${l.id}" class="hidden" style="margin-top:8px">
+      <label style="font-size:12px;color:var(--text-dim)">Follow-up date:</label>
+      <input type="date" class="date-input" id="cbdate-${l.id}">
+      <button class="dispo-btn cb-btn" style="margin-top:6px;padding:10px 16px" onclick="dispo(${l.id},'callback')">Set Callback</button>
+    </div>
+  </div>`;
+}
+
+function showCB(id) { document.getElementById('cb-'+id).classList.toggle('hidden'); }
+
+function dispo(id, disposition) {
+  const notes = document.getElementById('notes-'+id)?.value || '';
+  const cbDate = document.getElementById('cbdate-'+id)?.value || null;
+  if (disposition === 'callback' && !cbDate) return alert('Pick a follow-up date');
+
+  STATE = loadState();
+  STATE.calls[id] = {
+    dispo: disposition,
+    notes: notes,
+    cbDate: cbDate,
+    time: new Date().toISOString(),
+    caller: ME.name
+  };
+  saveState(STATE);
+
+  // Animate out
+  const card = document.getElementById('lead-'+id);
+  if (card) {
+    card.style.opacity = '0';
+    card.style.transform = 'translateX(100%)';
+    setTimeout(() => renderQueue(), 350);
+  }
+
+  // Toast
+  const toastText = disposition === 'hot' ? '🔥 HOT LEAD flagged! Tell Carlos!' : disposition.toUpperCase() + ' logged';
+  showToast(toastText);
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ===== CALLER: STATS =====
+function renderStats() {
+  const c = document.getElementById('mainContent');
+  STATE = loadState();
+  const calls = Object.values(STATE.calls);
+  const today = new Date().toISOString().slice(0,10);
+  const todayCalls = calls.filter(c => c.time && c.time.startsWith(today));
+  const hotCount = calls.filter(c => c.dispo === 'hot').length;
+  const dmCount = calls.filter(c => c.dispo === 'dm').length;
+  const pending = LEADS.filter(l => !STATE.calls[l.id]).length;
+
+  c.innerHTML = `
+    <div style="text-align:center;padding:20px 0">
+      <h3>${ME.name}</h3>
+      <p style="color:var(--primary);font-size:14px;margin-top:4px">STARTER - 8% commission</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${todayCalls.length}</div><div class="l">Dials Today</div></div>
+      <div class="stat green"><div class="n">${dmCount}</div><div class="l">Connects</div></div>
+      <div class="stat hot"><div class="n">${hotCount}</div><div class="l">Hot Leads</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${pending}</div><div class="l">Queue Left</div></div>
+      <div class="stat"><div class="n">${calls.length}</div><div class="l">Total Calls</div></div>
+      <div class="stat"><div class="n">${LEADS.length}</div><div class="l">Leads Loaded</div></div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:16px">
+      <h4 style="margin-bottom:8px">Commission Tiers</h4>
+      <p style="font-size:13px;color:var(--primary)">Starter: 8% ← YOU</p>
+      <p style="font-size:13px;color:var(--text-dim)">Proven (2+ deals): 14%</p>
+      <p style="font-size:13px;color:var(--text-dim)">Elite (5+ deals): up to 30%</p>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-top:12px">
+      <h4 style="margin-bottom:8px">Disposition Breakdown</h4>
+      ${['dm','lvm','no_answer','callback','not_interested','wrong_number','hot','dead','dnc'].map(d => {
+        const cnt = calls.filter(c => c.dispo === d).length;
+        return cnt ? `<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span style="color:var(--text-dim)">${d.replace('_',' ').toUpperCase()}</span><span>${cnt}</span></div>` : '';
+      }).join('')}
+    </div>
+  `;
+}
+
+// ===== HOT LEADS VIEW (both roles) =====
+function renderHotLeads() {
+  const c = document.getElementById('mainContent');
+  STATE = loadState();
+  const hotLeads = LEADS.filter(l => STATE.calls[l.id]?.dispo === 'hot');
+  c.innerHTML = `<h3 style="margin-bottom:12px">🔥 Hot Leads (${hotLeads.length})</h3>` +
+    (hotLeads.length ? hotLeads.map(l => {
+      const call = STATE.calls[l.id];
+      const gvNum = l.ph.replace(/\D/g,'');
+      return `<div class="lead-card">
+        <div class="name">${l.fn} ${l.ln}</div>
+        <div class="addr">${l.addr||''} ${l.city?', '+l.city:''} ${l.st||''}</div>
+        <div class="meta">
+          <span class="badge badge-hot">HOT</span>
+          ${l.arv?`<span class="tag">ARV $${Number(l.arv).toLocaleString()}</span>`:''}
+          ${l.ask?`<span class="tag">Ask: ${l.ask}</span>`:''}
+          ${l.bed?`<span class="tag">${l.bed}bd/${l.bath||'?'}ba</span>`:''}
+        </div>
+        ${l.rsn?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px">Reason: ${l.rsn}</p>`:''}
+        ${l.cond?`<p style="font-size:12px;color:var(--text-dim)">Condition: ${l.cond}</p>`:''}
+        ${l.tl?`<p style="font-size:12px;color:var(--text-dim)">Timeline: ${l.tl}</p>`:''}
+        ${l.mtg&&l.mtg!=='N/A'?`<p style="font-size:12px;color:var(--text-dim)">Mortgage: ${l.mtg}</p>`:''}
+        ${call.notes?`<p style="font-size:13px;color:var(--orange);margin-top:6px;font-style:italic">"${call.notes}"</p>`:''}
+        <p style="font-size:11px;color:var(--text-dim);margin-top:4px">Flagged: ${new Date(call.time).toLocaleString()}</p>
+        <div class="call-row">
+          <a href="tel:${l.ph}" class="phone-btn native">📞 ${formatPhone(l.ph)}</a>
+          <a href="https://voice.google.com/u/0/calls?a=nc,%2B1${gvNum}" target="_blank" class="phone-btn gv">GV</a>
+        </div>
+      </div>`;
+    }).join('') : '<p style="color:var(--text-dim);text-align:center;padding:40px">No hot leads yet. Keep dialing!</p>');
+}
+
+// ===== ADMIN: DASHBOARD =====
+function renderDashboard() {
+  const c = document.getElementById('mainContent');
+  STATE = loadState();
+  const calls = Object.values(STATE.calls);
+  const today = new Date().toISOString().slice(0,10);
+  const todayCalls = calls.filter(c => c.time?.startsWith(today));
+  const pending = LEADS.filter(l => !STATE.calls[l.id]).length;
+  const hotCount = calls.filter(c => c.dispo === 'hot').length;
+  const dmCount = calls.filter(c => c.dispo === 'dm').length;
+  const cbCount = calls.filter(c => c.dispo === 'callback').length;
+  const deadCount = calls.filter(c => c.dispo === 'dead' || c.dispo === 'dnc').length;
+
+  c.innerHTML = `
+    <div class="stats">
+      <div class="stat green"><div class="n">${todayCalls.length}</div><div class="l">Dials Today</div></div>
+      <div class="stat"><div class="n">${dmCount}</div><div class="l">Total DMs</div></div>
+      <div class="stat hot"><div class="n">${hotCount}</div><div class="l">Hot Leads</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${LEADS.length}</div><div class="l">Total Loaded</div></div>
+      <div class="stat"><div class="n">${pending}</div><div class="l">Remaining</div></div>
+      <div class="stat"><div class="n">${calls.length}</div><div class="l">Dispositioned</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${cbCount}</div><div class="l">Callbacks</div></div>
+      <div class="stat"><div class="n">${deadCount}</div><div class="l">Dead/DNC</div></div>
+      <div class="stat"><div class="n">${calls.filter(c=>c.dispo==='not_interested').length}</div><div class="l">Not Int</div></div>
+    </div>
+    <h3 style="margin:16px 0 8px;font-size:15px">Recent Activity</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Seller</th><th>Dispo</th><th>Time</th></tr>
+      ${calls.sort((a,b) => (b.time||'').localeCompare(a.time||'')).slice(0,20).map(call => {
+        const lead = LEADS.find(l => STATE.calls[l.id] === call);
+        return `<tr>
+          <td>${lead?lead.fn+' '+lead.ln:'?'}</td>
+          <td><span class="badge badge-${call.dispo==='hot'?'hot':call.dispo==='callback'?'callback':call.dispo==='dead'||call.dispo==='dnc'?'dead':'called'}">${call.dispo.toUpperCase()}</span></td>
+          <td style="font-size:11px">${call.time?new Date(call.time).toLocaleTimeString():''}</td>
+        </tr>`;
+      }).join('')}
+    </table></div>
+  `;
+}
+
+// ===== ADMIN: ALL LEADS =====
+function renderAllLeads() {
+  const c = document.getElementById('mainContent');
+  STATE = loadState();
+  c.innerHTML = `
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <select id="filterDispo" onchange="filterLeads()" style="padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px">
+        <option value="">All</option><option value="pending">Not Called</option><option value="dm">DM</option>
+        <option value="hot">Hot</option><option value="callback">Callback</option>
+        <option value="not_interested">Not Interested</option><option value="dead">Dead</option><option value="dnc">DNC</option>
+      </select>
+    </div>
+    <div id="filteredLeads"></div>
+  `;
+  filterLeads();
+}
+
+function filterLeads() {
+  const filter = document.getElementById('filterDispo').value;
+  STATE = loadState();
+  let filtered;
+  if (filter === 'pending') filtered = LEADS.filter(l => !STATE.calls[l.id]);
+  else if (filter) filtered = LEADS.filter(l => STATE.calls[l.id]?.dispo === filter);
+  else filtered = LEADS;
+
+  document.getElementById('filteredLeads').innerHTML = `<p style="font-size:12px;color:var(--text-dim);margin-bottom:8px">${filtered.length} leads</p>` +
+    filtered.slice(0,50).map(l => {
+      const call = STATE.calls[l.id];
+      return `<div class="lead-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="name">${l.fn} ${l.ln}</div>
+          ${call?`<span class="badge badge-${call.dispo==='hot'?'hot':call.dispo==='callback'?'callback':'called'}">${call.dispo.toUpperCase()}</span>`:`<span class="badge" style="background:rgba(99,102,241,.2);color:var(--primary)">PENDING</span>`}
+        </div>
+        <div class="addr">${l.addr||''} ${l.city?', '+l.city:''} ${l.st||''}</div>
+        <div class="meta">
+          ${l.arv?`<span class="tag">ARV $${Number(l.arv).toLocaleString()}</span>`:''}
+          ${l.ask?`<span class="tag">Ask: ${l.ask}</span>`:''}
+        </div>
+        ${call?.notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px">${call.notes}</p>`:''}
+        <a href="tel:${l.ph}" style="display:inline-block;margin-top:6px;color:var(--green);font-size:13px">${formatPhone(l.ph)}</a>
+      </div>`;
+    }).join('');
+}
+
+// ===== UTILS =====
+function formatPhone(p) {
+  if (!p) return '';
+  const d = p.replace(/\D/g, '');
+  const n = d.length === 11 ? d.slice(1) : d;
+  if (n.length === 10) return `(${n.slice(0,3)}) ${n.slice(3,6)}-${n.slice(6)}`;
+  return p;
+}
+</script>
+</body>
+</html>
