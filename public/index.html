@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CallerCRM</title>
+<style>
+:root{--bg:#0a0a0f;--card:#141420;--border:#1e1e30;--primary:#6366f1;--primary-dim:#4f46e5;--green:#22c55e;--red:#ef4444;--orange:#f59e0b;--blue:#3b82f6;--text:#e2e8f0;--text-dim:#94a3b8;--hot:#ef4444;--warm:#f59e0b;--cold:#3b82f6;--radius:12px;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+
+/* Login */
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:40px 32px;width:100%;max-width:360px;text-align:center}
+.login-box h1{font-size:28px;margin-bottom:4px;background:linear-gradient(135deg,var(--primary),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-box p{color:var(--text-dim);margin-bottom:24px;font-size:14px}
+.login-box input{width:100%;padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px;text-align:center;letter-spacing:2px}
+.login-box button{width:100%;padding:14px;border:none;border-radius:8px;background:var(--primary);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+.login-box button:active{background:var(--primary-dim)}
+.login-err{color:var(--red);font-size:13px;margin-top:8px}
+
+/* App Shell */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.topbar h2{font-size:18px;background:linear-gradient(135deg,var(--primary),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar .user{display:flex;align-items:center;gap:8px}
+.topbar .user span{font-size:13px;color:var(--text-dim)}
+.topbar button{background:none;border:1px solid var(--border);color:var(--text-dim);padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+
+/* Tabs */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{flex:1;padding:10px 8px;text-align:center;font-size:13px;font-weight:500;color:var(--text-dim);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;min-width:70px}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+/* Content */
+.content{flex:1;padding:12px;max-width:600px;margin:0 auto;width:100%}
+@media(min-width:900px){.content{max-width:900px}}
+
+/* Stat Cards */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.stat .n{font-size:24px;font-weight:700}
+.stat .l{font-size:11px;color:var(--text-dim);margin-top:2px}
+.stat.hot .n{color:var(--hot)}
+.stat.green .n{color:var(--green)}
+
+/* Lead Cards */
+.lead-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.lead-card .name{font-size:16px;font-weight:600}
+.lead-card .addr{font-size:13px;color:var(--text-dim);margin-top:2px}
+.lead-card .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lead-card .tag{font-size:11px;padding:3px 8px;border-radius:20px;background:var(--border)}
+.lead-card .tag.hot{background:rgba(239,68,68,.2);color:var(--hot)}
+.lead-card .tag.warm{background:rgba(245,158,11,.2);color:var(--orange)}
+.lead-card .tag.cold{background:rgba(59,130,246,.2);color:var(--blue)}
+.lead-card .tag.dead{background:rgba(100,100,100,.2);color:#888}
+.phone-btn{display:block;width:100%;padding:14px;margin-top:10px;border:none;border-radius:8px;background:var(--green);color:#fff;font-size:18px;font-weight:700;cursor:pointer;text-decoration:none;text-align:center;letter-spacing:1px}
+.phone-btn:active{filter:brightness(.85)}
+.zillow-btn{display:inline-block;padding:8px 14px;margin-top:8px;border:none;border-radius:8px;background:#006AFF;color:#fff;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;text-align:center;letter-spacing:.5px}
+.zillow-btn:active{filter:brightness(.85)}
+
+/* Disposition Buttons */
+.dispo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.dispo-btn{padding:10px 4px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;text-align:center}
+.dispo-btn:active{filter:brightness(1.3)}
+.dispo-btn.hot-btn{border-color:var(--hot);color:var(--hot);font-weight:700}
+.dispo-btn.dead-btn{border-color:#555;color:#888}
+.dispo-btn.cb-btn{border-color:var(--orange);color:var(--orange)}
+
+/* Notes Input */
+.notes-input{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;margin-top:8px;resize:vertical;min-height:60px;font-family:var(--font)}
+.date-input{padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:14px;margin-top:6px}
+
+/* Admin Tables */
+.table-wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 6px;color:var(--text-dim);border-bottom:1px solid var(--border);font-weight:500}
+td{padding:8px 6px;border-bottom:1px solid var(--border)}
+
+/* Forms */
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;font-family:var(--font)}
+.btn{padding:12px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.btn:active{filter:brightness(.85)}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* Status badge */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.badge-hot{background:rgba(239,68,68,.2);color:var(--hot)}
+.badge-warm{background:rgba(245,158,11,.2);color:var(--warm)}
+.badge-cold{background:rgba(59,130,246,.2);color:var(--blue)}
+.badge-pool{background:rgba(99,102,241,.2);color:var(--primary)}
+.badge-assigned{background:rgba(59,130,246,.2);color:var(--blue)}
+.badge-callback{background:rgba(245,158,11,.2);color:var(--orange)}
+.badge-dead{background:rgba(100,100,100,.2);color:#888}
+.badge-contracted{background:rgba(34,197,94,.2);color:var(--green)}
+
+/* Search */
+.search-bar{display:flex;gap:8px;margin-bottom:12px}
+.search-bar input{flex:1;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px}
+.search-bar select{padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px}
+
+/* Filter pills */
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.filter-pill{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text-dim);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
+.filter-pill.active{font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-wrap">
+  <div class="login-box">
+    <h1>CallerCRM</h1>
+    <p>Enter your passcode to start</p>
+    <input id="passInput" type="password" placeholder="Passcode" autocomplete="off" inputmode="text">
+    <button onclick="doLogin()">Enter</button>
+    <div id="loginErr" class="login-err hidden"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app hidden">
+  <div class="topbar">
+    <h2>CallerCRM</h2>
+    <div class="user">
+      <span id="userName"></span>
+      <button onclick="doLogout()">Out</button>
+    </div>
+  </div>
+  <div id="tabBar" class="tabs"></div>
+  <div class="content" id="mainContent"></div>
+</div>
+
+<script>
+// ===== DATA LAYER (localStorage) =====
+const DB = {
+  _get(key, fallback) { try { return JSON.parse(localStorage.getItem('crm_' + key)) || fallback; } catch { return fallback; } },
+  _set(key, val) { localStorage.setItem('crm_' + key, JSON.stringify(val)); },
+
+  // Users
+  getUsers() { return this._get('users', [ { id: 1, name: 'Carlos', passcode: '1234', role: 'admin' }, { id: 2, name: 'Tre', passcode: 'tre2026', role: 'caller' } ]); },
+  setUsers(u) { this._set('users', u); },
+  addUser(u) { const all = this.getUsers(); u.id = Date.now(); all.push(u); this.setUsers(all); return u; },
+
+  // Leads
+  getLeads() { return this._get('leads', []); },
+  setLeads(l) { this._set('leads', l); },
+  getLead(id) { return this.getLeads().find(l => l.id === id); },
+  updateLead(id, updates) {
+    const leads = this.getLeads();
+    const idx = leads.findIndex(l => l.id === id);
+    if (idx === -1) return null;
+    Object.assign(leads[idx], updates, { updated_at: new Date().toISOString() });
+    this.setLeads(leads);
+    return leads[idx];
+  },
+  addLead(lead) {
+    const leads = this.getLeads();
+    lead.id = Date.now() + Math.random();
+    lead.created_at = new Date().toISOString();
+    lead.updated_at = new Date().toISOString();
+    lead.status = lead.status || 'pool';
+    lead.stage = lead.stage || 'cold';
+    lead.notes_history = [];
+    lead.call_history = [];
+    leads.push(lead);
+    this.setLeads(leads);
+    return lead;
+  },
+
+  // Call log
+  addCall(leadId, call) {
+    const leads = this.getLeads();
+    const lead = leads.find(l => l.id === leadId);
+    if (!lead) return;
+    call.id = Date.now();
+    call.created_at = new Date().toISOString();
+    call.caller = ME.name;
+    if (!lead.call_history) lead.call_history = [];
+    lead.call_history.unshift(call);
+    lead.last_called = new Date().toISOString();
+    lead.last_notes = call.notes || lead.last_notes;
+    lead.call_count = (lead.call_count || 0) + 1;
+    if (call.disposition) lead.last_disposition = call.disposition;
+    this.setLeads(leads);
+  },
+
+  // Queue
+  getQueue() { return this._get('queue_' + ME.id, []); },
+  setQueue(q) { this._set('queue_' + ME.id, q); },
+
+  // Stats
+  getTodayKey() { return new Date().toISOString().split('T')[0]; },
+  getStats(userId) {
+    const key = this.getTodayKey();
+    return this._get('stats_' + userId + '_' + key, { dials: 0, connects: 0, hot: 0 });
+  },
+  incStat(userId, field) {
+    const key = this.getTodayKey();
+    const s = this.getStats(userId);
+    s[field] = (s[field] || 0) + 1;
+    this._set('stats_' + userId + '_' + key, s);
+  }
+};
+
+let ME = null;
+let currentTab = null;
+let navigationStack = [];
+
+// ===== LOGIN =====
+function doLogin() {
+  const pass = document.getElementById('passInput').value.trim();
+  if (!pass) return;
+  const users = DB.getUsers();
+  const user = users.find(u => u.passcode === pass);
+  if (!user) {
+    document.getElementById('loginErr').textContent = 'Invalid passcode';
+    document.getElementById('loginErr').classList.remove('hidden');
+    return;
+  }
+  ME = user;
+  localStorage.setItem('crm_session', JSON.stringify(user));
+  showApp();
+}
+
+function showLogin() {
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('passInput').value = '';
+  ME = null;
+  localStorage.removeItem('crm_session');
+}
+
+function doLogout() { showLogin(); }
+
+document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// ===== APP =====
+function showApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('userName').textContent = ME.name;
+  buildTabs();
+}
+
+function buildTabs() {
+  const bar = document.getElementById('tabBar');
+  let tabs;
+  if (ME.role === 'admin') {
+    tabs = [
+      { id: 'dashboard', label: 'Dashboard' },
+      { id: 'leads', label: 'All Leads' },
+      { id: 'callers', label: 'Team' },
+      { id: 'import', label: 'Import' },
+    ];
+  } else {
+    tabs = [
+      { id: 'queue', label: 'Queue' },
+      { id: 'myleads', label: 'My Leads' },
+      { id: 'mystats', label: 'Stats' },
+    ];
+  }
+  bar.innerHTML = tabs.map(t => `<div class="tab" data-tab="${t.id}">${t.label}</div>`).join('');
+  bar.querySelectorAll('.tab').forEach(el => el.onclick = () => { navigationStack = []; switchTab(el.dataset.tab); });
+  switchTab(tabs[0].id);
+}
+
+function switchTab(id) {
+  currentTab = id;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  const views = {
+    dashboard: renderDashboard, leads: renderAllLeads, callers: renderCallers, import: renderImport,
+    queue: renderQueue, myleads: renderMyLeads, mystats: renderMyStats,
+  };
+  if (views[id]) views[id]();
+}
+
+// ===== ADMIN VIEWS =====
+function renderDashboard() {
+  const c = document.getElementById('mainContent');
+  const leads = DB.getLeads();
+  const users = DB.getUsers().filter(u => u.role === 'caller');
+  const hot = leads.filter(l => l.stage === 'hot').length;
+  const warm = leads.filter(l => l.stage === 'warm').length;
+  const cold = leads.filter(l => l.stage === 'cold').length;
+  const dead = leads.filter(l => l.stage === 'dead').length;
+
+  c.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="n">${leads.length}</div><div class="l">Total Leads</div></div>
+      <div class="stat hot"><div class="n">${hot}</div><div class="l">Hot</div></div>
+      <div class="stat"><div class="n" style="color:var(--orange)">${warm}</div><div class="l">Warm</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" style="color:var(--blue)">${cold}</div><div class="l">Cold</div></div>
+      <div class="stat"><div class="n" style="color:#888">${dead}</div><div class="l">Dead</div></div>
+      <div class="stat green"><div class="n">${users.length}</div><div class="l">Callers</div></div>
+    </div>
+    <h3 style="margin:16px 0 8px;font-size:15px">Caller Stats (Today)</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Caller</th><th>Dials</th><th>Connects</th><th>Hot</th></tr>
+      ${users.map(u => {
+        const s = DB.getStats(u.id);
+        return `<tr><td>${u.name}</td><td>${s.dials}</td><td>${s.connects}</td><td style="color:var(--hot)">${s.hot}</td></tr>`;
+      }).join('')}
+    </table></div>
+  `;
+}
+
+function renderCallers() {
+  const c = document.getElementById('mainContent');
+  const users = DB.getUsers();
+  c.innerHTML = `
+    <h3 style="margin-bottom:12px">Add Caller</h3>
+    <div class="form-group"><label>Name</label><input id="cName" placeholder="John Smith"></div>
+    <div class="form-group"><label>Passcode</label><input id="cPass" placeholder="unique code"></div>
+    <button class="btn btn-primary" onclick="addCaller()">Add Caller</button>
+    <h3 style="margin:20px 0 8px">Team (${users.length})</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Name</th><th>Role</th><th>Passcode</th><th></th></tr>
+      ${users.map(u => `<tr>
+        <td>${u.name}</td><td>${u.role}</td>
+        <td style="font-family:monospace;font-size:12px">${u.passcode}</td>
+        <td>${u.role!=='admin'?`<button class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="removeCaller(${u.id})">Remove</button>`:''}</td>
+      </tr>`).join('')}
+    </table></div>
+  `;
+}
+
+function addCaller() {
+  const name = document.getElementById('cName').value.trim();
+  const passcode = document.getElementById('cPass').value.trim();
+  if (!name || !passcode) return alert('Name and passcode required');
+  DB.addUser({ name, passcode, role: 'caller' });
+  renderCallers();
+}
+
+function removeCaller(id) {
+  if (!confirm('Remove this caller?')) return;
+  DB.setUsers(DB.getUsers().filter(u => u.id !== id));
+  renderCallers();
+}
+
+let allLeadsFilter = '';
+function renderAllLeads() {
+  const c = document.getElementById('mainContent');
+  let leads = DB.getLeads();
+
+  const counts = { all: leads.length, hot: 0, warm: 0, cold: 0, dead: 0 };
+  leads.forEach(l => { if (counts[l.stage] !== undefined) counts[l.stage]++; });
+
+  if (allLeadsFilter) leads = leads.filter(l => l.stage === allLeadsFilter);
+
+  const pill = (val, label, count, color) => {
+    const active = allLeadsFilter === val;
+    return `<div class="filter-pill${active?' active':''}" style="border-color:${active?color:'var(--border)'};color:${active?color:'var(--text-dim)'};${active?'background:'+color+'22':''}" onclick="allLeadsFilter='${val}';renderAllLeads()">${label} (${count})</div>`;
+  };
+
+  c.innerHTML = `
+    <div class="search-bar">
+      <input id="searchInput" placeholder="Search name, address, phone..." value="${window._searchQ||''}" oninput="window._searchQ=this.value;renderAllLeads()">
+    </div>
+    <div class="filter-row">
+      ${pill('', 'All', counts.all, 'var(--primary)')}
+      ${pill('hot', 'Hot', counts.hot, 'var(--hot)')}
+      ${pill('warm', 'Warm', counts.warm, 'var(--orange)')}
+      ${pill('cold', 'Cold', counts.cold, 'var(--blue)')}
+      ${pill('dead', 'Dead', counts.dead, '#888')}
+    </div>
+    ${leads.filter(l => {
+      if (!window._searchQ) return true;
+      const q = window._searchQ.toLowerCase();
+      return ((l.first_name||'')+' '+(l.last_name||'')+' '+(l.address||'')+' '+(l.phone||'')+' '+(l.city||'')).toLowerCase().includes(q);
+    }).map(l => leadListCard(l)).join('') || '<p style="color:var(--text-dim);text-align:center;padding:40px">No leads found</p>'}
+  `;
+}
+
+function renderImport() {
+  const c = document.getElementById('mainContent');
+  c.innerHTML = `
+    <h3 style="margin-bottom:12px">Import CSV</h3>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px">Upload a GHL export CSV. Expected columns: First Name, Last Name, Phone, Address, City, State, Zip</p>
+    <input type="file" id="csvFile" accept=".csv" style="margin-bottom:12px;color:var(--text)">
+    <br>
+    <button class="btn btn-primary" onclick="doImport()">Import</button>
+    <div id="importResult" style="margin-top:12px"></div>
+    <hr style="border-color:var(--border);margin:20px 0">
+    <h3 style="margin-bottom:12px">Add Single Lead</h3>
+    <div class="form-group"><label>First Name</label><input id="addFirst" placeholder="John"></div>
+    <div class="form-group"><label>Last Name</label><input id="addLast" placeholder="Smith"></div>
+    <div class="form-group"><label>Phone</label><input id="addPhone" placeholder="(555) 123-4567"></div>
+    <div class="form-group"><label>Address</label><input id="addAddr" placeholder="123 Main St"></div>
+    <div class="form-group"><label>City</label><input id="addCity" placeholder="Dallas"></div>
+    <div class="form-group"><label>State</label><input id="addState" placeholder="TX"></div>
+    <button class="btn btn-green" onclick="addSingleLead()">Add Lead</button>
+  `;
+}
+
+function addSingleLead() {
+  const first = document.getElementById('addFirst').value.trim();
+  const phone = document.getElementById('addPhone').value.trim();
+  if (!first || !phone) return alert('Need at least a name and phone');
+  DB.addLead({
+    first_name: first,
+    last_name: document.getElementById('addLast').value.trim(),
+    phone: phone.replace(/\D/g, ''),
+    address: document.getElementById('addAddr').value.trim(),
+    city: document.getElementById('addCity').value.trim(),
+    state: document.getElementById('addState').value.trim(),
+  });
+  alert('Lead added!');
+  renderImport();
+}
+
+function doImport() {
+  const file = document.getElementById('csvFile').files[0];
+  if (!file) return alert('Select a CSV file');
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lines = e.target.result.split('\n');
+    if (lines.length < 2) return alert('Empty file');
+    const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, '').toLowerCase());
+
+    const colMap = {};
+    const findCol = (names) => headers.findIndex(h => names.some(n => h.includes(n)));
+    colMap.first = findCol(['first name', 'first_name', 'firstname', 'first']);
+    colMap.last = findCol(['last name', 'last_name', 'lastname', 'last']);
+    colMap.phone = findCol(['phone', 'mobile', 'cell']);
+    colMap.address = findCol(['address', 'street', 'property address']);
+    colMap.city = findCol(['city']);
+    colMap.state = findCol(['state']);
+    colMap.zip = findCol(['zip', 'postal']);
+    colMap.email = findCol(['email']);
+
+    let imported = 0, skipped = 0;
+    const existing = DB.getLeads();
+    const existingPhones = new Set(existing.map(l => (l.phone||'').replace(/\D/g, '')));
+
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      const cols = parseCSVLine(lines[i]);
+      const phone = (cols[colMap.phone] || '').replace(/\D/g, '');
+      if (!phone || phone.length < 10) { skipped++; continue; }
+      if (existingPhones.has(phone)) { skipped++; continue; }
+
+      DB.addLead({
+        first_name: cols[colMap.first] || '',
+        last_name: cols[colMap.last] || '',
+        phone: phone,
+        address: cols[colMap.address] || '',
+        city: cols[colMap.city] || '',
+        state: cols[colMap.state] || '',
+        zip: cols[colMap.zip] || '',
+        email: cols[colMap.email] || '',
+      });
+      existingPhones.add(phone);
+      imported++;
+    }
+
+    document.getElementById('importResult').innerHTML = `
+      <div class="stat" style="text-align:left;padding:16px">
+        <p><strong>${imported}</strong> leads imported</p>
+        <p><strong>${skipped}</strong> skipped (dupes or bad phones)</p>
+        <p>Total rows: ${lines.length - 1}</p>
+      </div>`;
+  };
+  reader.readAsText(file);
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+    else { current += ch; }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+// ===== CALLER VIEWS =====
+
+let queueFilter = 'pending';
+
+function renderQueue() {
+  const c = document.getElementById('mainContent');
+  const leads = DB.getLeads().filter(l => l.assigned_to === ME.id);
+  const today = DB.getTodayKey();
+  const pending = leads.filter(l => l.last_called_date !== today && l.stage !== 'dead');
+  const called = leads.filter(l => l.last_called_date === today);
+  const stats = DB.getStats(ME.id);
+
+  c.innerHTML = `
+    <div class="stats">
+      <div class="stat"><div class="n">${leads.length}</div><div class="l">My Leads</div></div>
+      <div class="stat green"><div class="n">${stats.dials}</div><div class="l">Dials Today</div></div>
+      <div class="stat"><div class="n">${pending.length}</div><div class="l">Remaining</div></div>
+    </div>
+    ${pending.length ? pending.map(l => queueCard(l)).join('') :
+      `<div style="text-align:center;padding:40px">
+        <div style="font-size:48px;margin-bottom:12px">${called.length ? '🎉' : '📋'}</div>
+        <h3>${called.length ? 'Queue Complete!' : 'No leads assigned'}</h3>
+        <p style="color:var(--text-dim);margin-top:8px">${called.length ? called.length + ' leads dialed today' : 'Ask Carlos to assign leads'}</p>
+      </div>`}
+    ${called.length ? `
+      <div style="margin-top:20px">
+        <h3 style="font-size:15px;color:var(--text-dim);margin-bottom:10px;cursor:pointer" onclick="document.getElementById('calledSection').classList.toggle('hidden')">
+          Called Today (${called.length}) - tap to show/hide
+        </h3>
+        <div id="calledSection">
+          ${called.map(l => calledCard(l)).join('')}
+        </div>
+      </div>` : ''}
+  `;
+}
+
+function queueCard(l) {
+  const stageColor = { hot: 'var(--hot)', warm: 'var(--orange)', cold: 'var(--blue)', dead: '#888' }[l.stage] || 'var(--blue)';
+  const zillowUrl = l.address ? `https://www.zillow.com/homes/${encodeURIComponent((l.address||'')+(l.city?', '+l.city:'')+(l.state?' '+l.state:''))}` : '';
+  return `<div class="lead-card" id="lead-${l.id}" style="border-left:3px solid ${stageColor}">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+      <div>
+        <div class="name">${l.first_name||''} ${l.last_name||''}</div>
+        <div class="addr">${l.address||'No address'} ${l.city?', '+l.city:''} ${l.state||''}</div>
+      </div>
+      <span class="badge badge-${l.stage}" style="text-transform:capitalize">${l.stage}</span>
+    </div>
+    <div class="meta">
+      ${l.asking_price?`<span class="tag">Ask: $${l.asking_price}</span>`:''}
+      ${l.arv?`<span class="tag">ARV: $${Number(l.arv).toLocaleString()}</span>`:''}
+      ${l.condition?`<span class="tag">Cond: ${l.condition}</span>`:''}
+      ${l.timeline?`<span class="tag">Timeline: ${l.timeline}</span>`:''}
+      ${l.reason?`<span class="tag">${l.reason}</span>`:''}
+      ${l.call_count?`<span class="tag">${l.call_count} calls</span>`:''}
+    </div>
+    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px">${l.last_notes}</p>`:''}
+    <a href="tel:${l.phone}" class="phone-btn">${formatPhone(l.phone)}</a>
+    ${zillowUrl ? `<a href="${zillowUrl}" target="_blank" rel="noopener" class="zillow-btn">Zillow</a>` : ''}
+    <textarea class="notes-input" id="notes-${l.id}" placeholder="Call notes... (asking price, condition, motivation, timeline)"></textarea>
+    <div style="margin-top:8px">
+      <label style="font-size:11px;color:var(--text-dim);display:block;margin-bottom:4px">Stage</label>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        ${stageButton(l, 'cold', 'Cold', 'var(--blue)')}
+        ${stageButton(l, 'warm', 'Warm', 'var(--orange)')}
+        ${stageButton(l, 'hot', 'Hot', 'var(--hot)')}
+        ${stageButton(l, 'dead', 'Dead', '#888')}
+      </div>
+    </div>
+    <div class="dispo-row" style="margin-top:8px">
+      <button class="dispo-btn" onclick="logCall(${l.id},'dm')">DM</button>
+      <button class="dispo-btn" onclick="logCall(${l.id},'lvm')">LVM</button>
+      <button class="dispo-btn" onclick="logCall(${l.id},'no_answer')">No Ans</button>
+      <button class="dispo-btn cb-btn" onclick="logCall(${l.id},'callback')">Callback</button>
+      <button class="dispo-btn" onclick="logCall(${l.id},'not_interested')">Not Int</button>
+      <button class="dispo-btn dead-btn" onclick="logCall(${l.id},'dnc')">DNC</button>
+    </div>
+  </div>`;
+}
+
+function stageButton(l, stage, label, color) {
+  const active = l.stage === stage;
+  return `<button class="dispo-btn" style="border-color:${color};color:${active?'#fff':color};background:${active?color:'transparent'};font-weight:${active?'700':'500'}" onclick="event.stopPropagation();setStage(${l.id},'${stage}')">${label}</button>`;
+}
+
+function calledCard(l) {
+  const stageColor = { hot: 'var(--hot)', warm: 'var(--orange)', cold: 'var(--blue)', dead: '#888' }[l.stage] || 'var(--blue)';
+  return `<div class="lead-card" style="border-left:3px solid ${stageColor};cursor:pointer" onclick="openDetail(${l.id})">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+      <div>
+        <div class="name">${l.first_name||''} ${l.last_name||''}</div>
+        <div class="addr">${l.address||'No address'} ${l.city?', '+l.city:''} ${l.state||''}</div>
+      </div>
+      <div style="display:flex;gap:4px;align-items:center">
+        <span class="badge badge-${l.stage}">${l.stage}</span>
+      </div>
+    </div>
+    <div class="meta" style="margin-top:6px">
+      ${l.asking_price?`<span class="tag">Ask: $${l.asking_price}</span>`:''}
+      ${l.arv?`<span class="tag">ARV: $${Number(l.arv).toLocaleString()}</span>`:''}
+      ${l.condition?`<span class="tag">Cond: ${l.condition}</span>`:''}
+      ${l.last_disposition?`<span class="tag">${l.last_disposition}</span>`:''}
+    </div>
+    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px">${l.last_notes}</p>`:''}
+    <p style="font-size:11px;color:var(--primary);margin-top:6px">Tap to view details &rarr;</p>
+  </div>`;
+}
+
+function setStage(id, stage) {
+  DB.updateLead(id, { stage });
+  if (currentTab === 'queue') renderQueue();
+  else if (currentTab === 'myleads') renderMyLeads();
+  else renderAllLeads();
+}
+
+function logCall(leadId, disposition) {
+  const notes = document.getElementById('notes-' + leadId)?.value || '';
+  DB.addCall(leadId, { disposition, notes });
+  DB.updateLead(leadId, { last_called_date: DB.getTodayKey() });
+  DB.incStat(ME.id, 'dials');
+  if (disposition === 'dm') DB.incStat(ME.id, 'connects');
+
+  // Auto-set stage based on disposition
+  if (disposition === 'dnc' || disposition === 'dead') {
+    DB.updateLead(leadId, { stage: 'dead' });
+  }
+
+  // Animate out
+  const card = document.getElementById('lead-' + leadId);
+  if (card) {
+    card.style.opacity = '0';
+    card.style.transform = 'translateX(100%)';
+    card.style.transition = 'all .3s';
+    setTimeout(() => renderQueue(), 350);
+  } else {
+    renderQueue();
+  }
+}
+
+// ===== MY LEADS (all leads assigned to this caller, filterable by stage) =====
+let myLeadsStage = '';
+
+function renderMyLeads() {
+  const c = document.getElementById('mainContent');
+  let leads = DB.getLeads().filter(l => l.assigned_to === ME.id);
+
+  const counts = { all: leads.length, hot: 0, warm: 0, cold: 0, dead: 0 };
+  leads.forEach(l => { if (counts[l.stage] !== undefined) counts[l.stage]++; });
+
+  if (myLeadsStage) leads = leads.filter(l => l.stage === myLeadsStage);
+
+  const pill = (val, label, count, color) => {
+    const active = myLeadsStage === val;
+    return `<div class="filter-pill${active?' active':''}" style="border-color:${active?color:'var(--border)'};color:${active?color:'var(--text-dim)'};${active?'background:'+color+'22':''}" onclick="myLeadsStage='${val}';renderMyLeads()">${label} (${count})</div>`;
+  };
+
+  c.innerHTML = `
+    <div class="filter-row">
+      ${pill('', 'All', counts.all, 'var(--primary)')}
+      ${pill('hot', 'Hot', counts.hot, 'var(--hot)')}
+      ${pill('warm', 'Warm', counts.warm, 'var(--orange)')}
+      ${pill('cold', 'Cold', counts.cold, 'var(--blue)')}
+      ${pill('dead', 'Dead', counts.dead, '#888')}
+    </div>
+    ${leads.length ? leads.map(l => leadListCard(l)).join('') : '<p style="color:var(--text-dim);text-align:center;padding:40px">No leads in this stage</p>'}
+  `;
+}
+
+function leadListCard(l) {
+  const stageColor = { hot: 'var(--hot)', warm: 'var(--orange)', cold: 'var(--blue)', dead: '#888' }[l.stage] || 'var(--border)';
+  return `<div class="lead-card" style="border-left:3px solid ${stageColor};cursor:pointer" onclick="openDetail(${l.id})">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+      <div>
+        <div class="name">${l.first_name||''} ${l.last_name||''}</div>
+        <div class="addr">${l.address||'No address'} ${l.city?', '+l.city:''} ${l.state||''}</div>
+      </div>
+      <span class="badge badge-${l.stage}" style="text-transform:capitalize">${l.stage}</span>
+    </div>
+    <div class="meta" style="margin-top:6px">
+      ${l.asking_price?`<span class="tag">Ask: $${l.asking_price}</span>`:''}
+      ${l.arv?`<span class="tag">ARV: $${Number(l.arv).toLocaleString()}</span>`:''}
+      ${l.condition?`<span class="tag">Cond: ${l.condition}</span>`:''}
+      ${l.timeline?`<span class="tag">Timeline: ${l.timeline}</span>`:''}
+      ${l.reason?`<span class="tag">${l.reason}</span>`:''}
+      ${l.call_count?`<span class="tag">${l.call_count} calls</span>`:''}
+    </div>
+    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px">${l.last_notes}</p>`:''}
+    <p style="font-size:11px;color:var(--primary);margin-top:6px">Tap to view all details &rarr;</p>
+  </div>`;
+}
+
+// ===== LEAD DETAIL (full view with history, stage changes, notes) =====
+function openDetail(leadId) {
+  navigationStack.push(currentTab);
+  const c = document.getElementById('mainContent');
+  const l = DB.getLead(leadId);
+  if (!l) { c.innerHTML = '<p style="color:var(--red)">Lead not found</p>'; return; }
+
+  const stageColor = { hot: 'var(--hot)', warm: 'var(--orange)', cold: 'var(--blue)', dead: '#888' }[l.stage] || 'var(--blue)';
+  const zillowUrl = l.address ? `https://www.zillow.com/homes/${encodeURIComponent((l.address||'')+(l.city?', '+l.city:'')+(l.state?' '+l.state:''))}` : '';
+
+  const stageBtn = (stage, label, color) => {
+    const active = l.stage === stage;
+    return `<button class="dispo-btn" style="border-color:${color};color:${active?'#fff':color};background:${active?color:'transparent'};font-weight:${active?'700':'500'}" onclick="setStageAndRefresh(${l.id},'${stage}')">${label}</button>`;
+  };
+
+  c.innerHTML = `
+    <button class="btn" style="background:var(--border);margin-bottom:12px;padding:8px 16px" onclick="goBack()">Back</button>
+
+    <div class="lead-card" style="border-left:3px solid ${stageColor}">
+      <div class="name" style="font-size:20px">${l.first_name||''} ${l.last_name||''}</div>
+      <div class="addr">${l.address||'No address'} ${l.city?', '+l.city:''} ${l.state||''} ${l.zip||''}</div>
+      <a href="tel:${l.phone}" class="phone-btn">${formatPhone(l.phone)}</a>
+      ${zillowUrl ? `<a href="${zillowUrl}" target="_blank" rel="noopener" class="zillow-btn">Zillow</a>` : ''}
+    </div>
+
+    <div class="lead-card">
+      <h4 style="font-size:14px;margin-bottom:8px;color:var(--text-dim)">Property Details</h4>
+      <div class="meta">
+        ${l.asking_price?`<span class="tag">Ask: $${l.asking_price}</span>`:''}
+        ${l.arv?`<span class="tag">ARV: $${Number(l.arv).toLocaleString()}</span>`:''}
+        ${l.mortgage?`<span class="tag">Mortgage: $${l.mortgage}</span>`:''}
+        ${l.bedrooms?`<span class="tag">${l.bedrooms} bd</span>`:''}
+        ${l.bathrooms?`<span class="tag">${l.bathrooms} ba</span>`:''}
+        ${l.sqft?`<span class="tag">${l.sqft} sqft</span>`:''}
+        ${l.condition?`<span class="tag">Cond: ${l.condition}</span>`:''}
+        ${l.timeline?`<span class="tag">Timeline: ${l.timeline}</span>`:''}
+        ${l.reason?`<span class="tag">Reason: ${l.reason}</span>`:''}
+        ${l.occupied?`<span class="tag">Occupied: ${l.occupied}</span>`:''}
+        ${l.email?`<span class="tag">${l.email}</span>`:''}
+      </div>
+    </div>
+
+    <div class="lead-card">
+      <h4 style="font-size:14px;margin-bottom:8px;color:var(--text-dim)">Stage</h4>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+        ${stageBtn('cold', 'Cold', 'var(--blue)')}
+        ${stageBtn('warm', 'Warm', 'var(--orange)')}
+        ${stageBtn('hot', 'Hot', 'var(--hot)')}
+        ${stageBtn('dead', 'Dead', '#888')}
+      </div>
+    </div>
+
+    <div class="lead-card">
+      <h4 style="font-size:14px;margin-bottom:8px;color:var(--text-dim)">Quick Update</h4>
+      <div class="form-group"><label>Asking Price</label><input id="det-asking" value="${l.asking_price||''}" placeholder="150000"></div>
+      <div class="form-group"><label>ARV</label><input id="det-arv" value="${l.arv||''}" placeholder="200000"></div>
+      <div class="form-group"><label>Condition</label><input id="det-condition" value="${l.condition||''}" placeholder="Needs roof, cosmetic..."></div>
+      <div class="form-group"><label>Timeline</label><input id="det-timeline" value="${l.timeline||''}" placeholder="ASAP, 30 days, flexible..."></div>
+      <div class="form-group"><label>Motivation / Reason</label><input id="det-reason" value="${l.reason||''}" placeholder="Divorce, inherited, behind on payments..."></div>
+      <div class="form-group"><label>Mortgage Balance</label><input id="det-mortgage" value="${l.mortgage||''}" placeholder="120000"></div>
+      <button class="btn btn-primary" style="width:100%" onclick="saveDetails(${l.id})">Save Details</button>
+    </div>
+
+    <div class="lead-card">
+      <h4 style="font-size:14px;margin-bottom:8px;color:var(--text-dim)">Add Note</h4>
+      <textarea class="notes-input" id="detail-notes-${l.id}" placeholder="Add a note..."></textarea>
+      <button class="btn btn-green" style="margin-top:6px;width:100%" onclick="addNote(${l.id})">Save Note</button>
+    </div>
+
+    <div class="lead-card">
+      <h4 style="font-size:14px;margin-bottom:8px;color:var(--text-dim)">Call History (${(l.call_history||[]).length})</h4>
+      ${(l.call_history||[]).length ? l.call_history.map(h => `
+        <div style="border-left:2px solid ${h.disposition==='dm'?'var(--green)':h.disposition==='callback'?'var(--orange)':h.disposition==='dead'||h.disposition==='dnc'?'#555':'var(--border)'};padding:8px 12px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge badge-${h.disposition==='dm'?'assigned':h.disposition==='callback'?'callback':h.disposition==='dead'||h.disposition==='dnc'?'dead':'pool'}">${h.disposition}</span>
+            <span style="font-size:11px;color:var(--text-dim)">${h.caller || ''} - ${new Date(h.created_at).toLocaleDateString()} ${new Date(h.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>
+          </div>
+          ${h.notes?`<p style="font-size:13px;margin-top:4px">${h.notes}</p>`:''}
+        </div>
+      `).join('') : '<p style="color:var(--text-dim);font-size:13px">No calls logged yet</p>'}
+    </div>
+
+    ${ME.role === 'admin' ? `
+    <div class="lead-card">
+      <h4 style="font-size:14px;margin-bottom:8px;color:var(--text-dim)">Admin: Assign to Caller</h4>
+      <select id="assignSelect" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text)">
+        <option value="">Unassigned</option>
+        ${DB.getUsers().filter(u => u.role === 'caller').map(u => `<option value="${u.id}" ${l.assigned_to === u.id ? 'selected' : ''}>${u.name}</option>`).join('')}
+      </select>
+      <button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="assignLead(${l.id})">Assign</button>
+    </div>` : ''}
+  `;
+}
+
+function goBack() {
+  const prevTab = navigationStack.pop() || (ME.role === 'admin' ? 'leads' : 'myleads');
+  switchTab(prevTab);
+}
+
+function setStageAndRefresh(id, stage) {
+  DB.updateLead(id, { stage });
+  if (stage === 'hot') DB.incStat(ME.id, 'hot');
+  openDetail(id);
+}
+
+function saveDetails(id) {
+  DB.updateLead(id, {
+    asking_price: document.getElementById('det-asking').value.trim(),
+    arv: document.getElementById('det-arv').value.trim(),
+    condition: document.getElementById('det-condition').value.trim(),
+    timeline: document.getElementById('det-timeline').value.trim(),
+    reason: document.getElementById('det-reason').value.trim(),
+    mortgage: document.getElementById('det-mortgage').value.trim(),
+  });
+  openDetail(id);
+}
+
+function addNote(id) {
+  const notes = document.getElementById('detail-notes-' + id)?.value?.trim();
+  if (!notes) return alert('Type a note first');
+  DB.addCall(id, { disposition: 'note', notes });
+  DB.updateLead(id, { last_notes: notes });
+  openDetail(id);
+}
+
+function assignLead(id) {
+  const callerId = document.getElementById('assignSelect').value;
+  DB.updateLead(id, { assigned_to: callerId ? Number(callerId) : null });
+  openDetail(id);
+}
+
+// ===== MY STATS =====
+function renderMyStats() {
+  const c = document.getElementById('mainContent');
+  const s = DB.getStats(ME.id);
+  const leads = DB.getLeads().filter(l => l.assigned_to === ME.id);
+  const stages = { hot: 0, warm: 0, cold: 0, dead: 0 };
+  leads.forEach(l => { if (stages[l.stage] !== undefined) stages[l.stage]++; });
+
+  c.innerHTML = `
+    <div style="text-align:center;padding:20px 0">
+      <h3>${ME.name}</h3>
+      <p style="color:var(--primary);font-size:14px;margin-top:4px">Today's Stats</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">${s.dials}</div><div class="l">Dials</div></div>
+      <div class="stat green"><div class="n">${s.connects}</div><div class="l">DMs</div></div>
+      <div class="stat hot"><div class="n">${s.hot}</div><div class="l">Hot</div></div>
+    </div>
+    <h3 style="margin:16px 0 8px;font-size:15px">My Pipeline</h3>
+    <div class="stats">
+      <div class="stat hot"><div class="n">${stages.hot}</div><div class="l">Hot</div></div>
+      <div class="stat"><div class="n" style="color:var(--orange)">${stages.warm}</div><div class="l">Warm</div></div>
+      <div class="stat"><div class="n" style="color:var(--blue)">${stages.cold}</div><div class="l">Cold</div></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" style="color:#888">${stages.dead}</div><div class="l">Dead</div></div>
+      <div class="stat"><div class="n">${leads.length}</div><div class="l">Total Assigned</div></div>
+      <div class="stat"><div class="n">${leads.filter(l=>l.call_count).length}</div><div class="l">Contacted</div></div>
+    </div>
+  `;
+}
+
+// ===== UTILS =====
+function formatPhone(p) {
+  if (!p) return '';
+  const d = (p+'').replace(/\D/g, '');
+  const n = d.length === 11 ? d.slice(1) : d;
+  if (n.length === 10) return `(${n.slice(0,3)}) ${n.slice(3,6)}-${n.slice(6)}`;
+  return p;
+}
+
+// Auto-check session on load
+(function() {
+  try {
+    const session = JSON.parse(localStorage.getItem('crm_session'));
+    if (session && session.name) { ME = session; showApp(); }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
