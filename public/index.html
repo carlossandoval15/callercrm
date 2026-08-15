@@ -542,7 +542,7 @@ function queueCard(l) {
       ${l.reason?`<span class="tag">${l.reason}</span>`:''}
       ${l.call_count?`<span class="tag">${l.call_count} calls</span>`:''}
     </div>
-    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px">${l.last_notes}</p>`:''}
+    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px;white-space:pre-line">${l.last_notes}</p>`:''}
     <a href="tel:${l.phone}" class="phone-btn">${formatPhone(l.phone)}</a>
     ${zillowUrl ? `<a href="${zillowUrl}" target="_blank" rel="noopener" class="zillow-btn">Zillow</a>` : ''}
     <textarea class="notes-input" id="notes-${l.id}" placeholder="Call notes... (asking price, condition, motivation, timeline)"></textarea>
@@ -589,7 +589,7 @@ function calledCard(l) {
       ${l.condition?`<span class="tag">Cond: ${l.condition}</span>`:''}
       ${l.last_disposition?`<span class="tag">${l.last_disposition}</span>`:''}
     </div>
-    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px">${l.last_notes}</p>`:''}
+    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px;white-space:pre-line">${l.last_notes}</p>`:''}
     <p style="font-size:11px;color:var(--primary);margin-top:6px">Tap to view details &rarr;</p>
   </div>`;
 }
@@ -604,6 +604,14 @@ function setStage(id, stage) {
 function logCall(leadId, disposition) {
   const notes = document.getElementById('notes-' + leadId)?.value || '';
   DB.addCall(leadId, { disposition, notes });
+  // Append new note to existing notes with timestamp instead of overwriting
+  if (notes) {
+    const lead = DB.getLead(leadId);
+    const timestamp = new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const entry = `[${timestamp} - ${ME.name} - ${disposition}] ${notes}`;
+    const prev = lead.last_notes || '';
+    DB.updateLead(leadId, { last_notes: prev ? prev + '\n' + entry : entry });
+  }
   DB.updateLead(leadId, { last_called_date: DB.getTodayKey() });
   DB.incStat(ME.id, 'dials');
   if (disposition === 'dm') DB.incStat(ME.id, 'connects');
@@ -656,6 +664,7 @@ function renderMyLeads() {
 
 function leadListCard(l) {
   const stageColor = { hot: 'var(--hot)', warm: 'var(--orange)', cold: 'var(--blue)', dead: '#888' }[l.stage] || 'var(--border)';
+  const zillowUrl = l.address ? `https://www.zillow.com/homes/${encodeURIComponent((l.address||'')+(l.city?', '+l.city:'')+(l.state?' '+l.state:''))}` : '';
   return `<div class="lead-card" style="border-left:3px solid ${stageColor};cursor:pointer" onclick="openDetail(${l.id})">
     <div style="display:flex;justify-content:space-between;align-items:start">
       <div>
@@ -672,8 +681,11 @@ function leadListCard(l) {
       ${l.reason?`<span class="tag">${l.reason}</span>`:''}
       ${l.call_count?`<span class="tag">${l.call_count} calls</span>`:''}
     </div>
-    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px">${l.last_notes}</p>`:''}
-    <p style="font-size:11px;color:var(--primary);margin-top:6px">Tap to view all details &rarr;</p>
+    ${l.last_notes?`<p style="font-size:12px;color:var(--text-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px;white-space:pre-line">${l.last_notes}</p>`:''}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+      ${zillowUrl ? `<a href="${zillowUrl}" target="_blank" rel="noopener" class="zillow-btn" onclick="event.stopPropagation()">Zillow</a>` : '<span></span>'}
+      <p style="font-size:11px;color:var(--primary)">Tap to view all details &rarr;</p>
+    </div>
   </div>`;
 }
 
@@ -798,7 +810,12 @@ function addNote(id) {
   const notes = document.getElementById('detail-notes-' + id)?.value?.trim();
   if (!notes) return alert('Type a note first');
   DB.addCall(id, { disposition: 'note', notes });
-  DB.updateLead(id, { last_notes: notes });
+  // Append new note with timestamp instead of overwriting
+  const lead = DB.getLead(id);
+  const timestamp = new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const entry = `[${timestamp} - ${ME.name}] ${notes}`;
+  const prev = lead.last_notes || '';
+  DB.updateLead(id, { last_notes: prev ? prev + '\n' + entry : entry });
   openDetail(id);
 }
 
